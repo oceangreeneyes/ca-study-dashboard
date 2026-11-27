@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CA Study Dashboard</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#182230;--muted:#667085;--line:#e5e9f0;--accent:#244a73;--accent2:#dce8f5;--green:#16794b;--red:#b54708}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:#173653;color:white;padding:28px max(20px,calc((100% - 1180px)/2))}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 0;color:#d7e3ef}
+main{max-width:1180px;margin:24px auto;padding:0 18px 50px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button,.btn{border:1px solid var(--line);background:white;border-radius:9px;padding:9px 13px;cursor:pointer;color:var(--ink);font-weight:600}
+nav button.active,.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button:hover{filter:brightness(.97)}button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 2px 8px #14233a08}
+.metric .num{font-size:27px;font-weight:750;margin-top:4px}.muted,.hint{color:var(--muted);font-size:13px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+.progress{height:9px;background:#edf1f6;border-radius:20px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:#4779a8}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.subject{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.subject:last-child{border:0}.tag{font-size:12px;background:var(--accent2);color:#23486c;padding:3px 8px;border-radius:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650}
+input,select,textarea{font:inherit;border:1px solid #d0d5dd;border-radius:8px;padding:8px;width:100%;background:white;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.checkrow{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.checkrow input{width:auto;margin-top:5px}
+.hidden{display:none!important}.danger{color:#a12b2b}.small{font-size:12px}
+.week{padding:13px 0;border-bottom:1px solid var(--line)}.week:last-child{border:0}
+.notice{background:#fff8e8;border:1px solid #f4d58b;padding:12px;border-radius:10px;color:#694b12;font-size:13px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}header{padding:22px 18px}header h1{font-size:22px}main{padding:0 12px 35px}table{font-size:12px}th,td{padding:7px 4px}}
+</style>
+</head>
+<body>
+<header><h1>CA Study Dashboard</h1><p>Professional Level · Study tracker · Target belajar 10–12 jam per minggu</p></header>
+<main>
+<nav>
+<button class="active" data-tab="overview">Overview</button><button data-tab="plan">Study plan</button><button data-tab="questions">Question bank</button><button data-tab="mocks">Mock exams</button><button data-tab="hours">Study hours</button>
+</nav>
+<section id="overview">
+<div class="grid">
+<div class="card metric"><div class="muted">Total progress</div><div class="num" id="totalProgress">0%</div><div class="progress"><span id="progressBar" style="width:0%"></span></div></div>
+<div class="card metric"><div class="muted">Study hours</div><div class="num" id="totalHours">0 / 60</div><div class="muted">Target awal 60 jam</div></div>
+<div class="card metric"><div class="muted">Questions attempted</div><div class="num" id="totalQuestions">0</div><div class="muted">Akumulasi seluruh LO</div></div>
+<div class="card metric"><div class="muted">Mock average</div><div class="num" id="mockAverage">—</div><div class="muted">Target latihan 75+</div></div>
+</div>
+<div class="card"><div class="row"><h2>Subject journey</h2><span class="tag">Urutan belajar</span></div><div id="subjects"></div></div>
+<div class="card"><h2>Target belajar mingguan</h2><p>Target realistis: 10–12 jam/minggu. Rekomendasi komposisi: 60% latihan soal dan pembahasan, 25% teori, 15% mock exam dan review.</p><div class="progress"><span id="weekBar" style="width:0%"></span></div><div class="muted" id="weekHours">0 dari 11 jam tercatat minggu ini</div></div>
+<div class="notice">Data tersimpan di browser/perangkat ini (localStorage). Data tidak otomatis tersinkron ke HP atau browser lain. Gunakan Export backup secara berkala.</div>
+</section>
+<section id="plan" class="hidden">
+<div class="card"><div class="row"><h2>6-week study plan · Audit & Assurance</h2><span class="tag">60–72 jam estimasi</span></div><p class="muted">Checklist ini adalah kerangka belajar awal. Cocokkan kembali dengan silabus resmi IAI yang berlaku.</p><div id="weeks"></div></div>
+</section>
+<section id="questions" class="hidden">
+<div class="card"><h2>Question bank tracker</h2><div class="formgrid">
+<div class="field"><label>Learning objective</label><select id="qLO"><option>LO-1</option><option>LO-2</option><option>LO-3</option><option>LO-4</option><option>LO-5</option></select></div>
+<div class="field"><label>Attempted</label><input id="qAttempt" type="number" min="0" value="0"></div>
+<div class="field"><label>Correct</label><input id="qCorrect" type="number" min="0" value="0"></div>
+<div class="field"><label>Practice type</label><select id="qType"><option>MCQ</option><option>Case study</option><option>Mixed</option></select></div>
+</div><div class="field" style="margin-top:10px"><label>Notes / topik yang perlu diulang</label><textarea id="qNotes" placeholder="Contoh: materiality, audit evidence, audit opinion..."></textarea></div><div class="actions"><button class="primary" id="addQuestion">Simpan hasil latihan</button></div></div>
+<div class="card"><h2>Rekap per LO</h2><div id="questionSummary"></div></div>
+<div class="card"><h2>Riwayat latihan</h2><div id="questionHistory"></div></div>
+</section>
+<section id="mocks" class="hidden">
+<div class="card"><h2>Mock exam tracker</h2><div class="formgrid">
+<div class="field"><label>Tanggal</label><input id="mockDate" type="date"></div><div class="field"><label>Mock ke-</label><input id="mockName" placeholder="Contoh: Mock 1"></div><div class="field"><label>Nilai (0–100)</label><input id="mockScore" type="number" min="0" max="100"></div><div class="field"><label>Durasi (menit)</label><input id="mockDuration" type="number" min="0" placeholder="Contoh: 180"></div>
+</div><div class="field" style="margin-top:10px"><label>Evaluasi / topik lemah</label><textarea id="mockNotes"></textarea></div><div class="actions"><button class="primary" id="addMock">Simpan mock exam</button></div></div>
+<div class="card"><h2>Hasil mock exam</h2><div id="mockHistory"></div><p class="muted">Target latihan: capai 75+ pada dua mock berturut-turut sebagai buffer pribadi, bukan passing grade resmi.</p></div>
+</section>
+<section id="hours" class="hidden">
+<div class="card"><h2>Study hours log</h2><div class="formgrid">
+<div class="field"><label>Tanggal</label><input id="hourDate" type="date"></div><div class="field"><label>Topik</label><input id="hourTopic" placeholder="Contoh: Audit planning"></div><div class="field"><label>Durasi (jam)</label><input id="hourDuration" type="number" min="0" step="0.25" placeholder="1.5"></div><div class="field"><label>Aktivitas</label><select id="hourActivity"><option>Module / theory</option><option>Question practice</option><option>Question review</option><option>Mock exam</option><option>Revision</option></select></div>
+</div><div class="actions"><button class="primary" id="addHours">Tambah study log</button></div></div>
+<div class="card"><h2>Riwayat jam belajar</h2><div id="hoursHistory"></div></div>
+<div class="card"><h2>Backup & data</h2><p class="muted">Export untuk menyimpan salinan data. Import untuk memulihkan data pada browser/perangkat lain.</p><div class="actions"><button class="primary" id="exportData">Export backup JSON</button><label class="btn" for="importFile">Import backup JSON</label><input id="importFile" type="file" accept="application/json" class="hidden"><button class="danger" id="resetData">Reset seluruh data</button></div></div>
+</section>
+</main>
+<script>
+const KEY='ca_study_dashboard_v1';
+const defaultData={checks:{},questions:[],mocks:[],hours:[]};
+let data=load();
+function load(){try{return {...defaultData,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(defaultData)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const subjects=['Audit dan Asurans','Manajemen Perpajakan','Sistem Informasi dan Pengendalian Internal','Manajemen Keuangan Lanjutan','Akuntansi Manajemen Lanjutan'];
+const plans=[
+['Fundamentals, regulation, professional ethics','30 MCQs + 3 ethics cases'],
+['Client acceptance/continuance, engagement letter, responsibilities, resources, documentation','30 MCQs + 3 cases'],
+['Quality management, ISQM 1/2, EQR, skepticism, consultation, documentation','30 MCQs + 3 cases'],
+['Audit planning, risk assessment, materiality, RMM, internal control, fraud, procedures, evidence, sampling','50 MCQs + 5 cases'],
+['Conclusion/reporting, misstatements, subsequent events, going concern, written representations, audit opinions, KAM/EOM','40 MCQs + 5 cases'],
+['Two timed mock exams, analyze errors, focus on two weakest areas, final review','2 full mocks + error log']
+];
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(n){return Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:2})}
+function render(){
+ const totalTasks=plans.length*2,done=Object.values(data.checks).filter(Boolean).length, pct=Math.round(done/totalTasks*100);
+ document.getElementById('totalProgress').textContent=pct+'%';document.getElementById('progressBar').style.width=pct+'%';
+ const hours=data.hours.reduce((s,x)=>s+Number(x.duration||0),0);
+ document.getElementById('totalHours').textContent=fmt(hours)+' / 60';
+ document.getElementById('totalQuestions').textContent=data.questions.reduce((s,x)=>s+Number(x.attempt||0),0);
+ const avg=data.mocks.length?data.mocks.reduce((s,x)=>s+Number(x.score),0)/data.mocks.length:null;
+ document.getElementById('mockAverage').textContent=avg===null?'—':fmt(avg);
+ document.getElementById('subjects').innerHTML=subjects.map((s,i)=>`<div class="subject"><div><b>${s}</b><div class="muted">${i===0?'Sedang diprioritaskan':'Berikutnya dalam urutan belajar'}</div></div><span class="tag">${i===0?'In progress':'Planned'}</span></div>`).join('');
+ const now=new Date(),start=new Date(now);start.setDate(now.getDate()-((now.getDay()+6)%7));start.setHours(0,0,0,0);
+ const wh=data.hours.filter(x=>new Date(x.date+'T12:00:00')>=start).reduce((s,x)=>s+Number(x.duration||0),0);
+ document.getElementById('weekHours').textContent=`${fmt(wh)} dari 11 jam tercatat minggu ini`;document.getElementById('weekBar').style.width=Math.min(100,wh/11*100)+'%';
+ document.getElementById('weeks').innerHTML=plans.map((p,i)=>`<div class="week"><h3>Minggu ${i+1}</h3><label class="checkrow"><input type="checkbox" data-check="${i}-0" ${data.checks[i+'-0']?'checked':''}><span><b>${p[0]}</b><br><span class="muted">Fokus materi</span></span></label><label class="checkrow"><input type="checkbox" data-check="${i}-1" ${data.checks[i+'-1']?'checked':''}><span><b>${p[1]}</b><br><span class="muted">Target latihan</span></span></label></div>`).join('');
+ document.querySelectorAll('[data-check]').forEach(el=>el.addEventListener('change',e=>{data.checks[e.target.dataset.check]=e.target.checked;save()}));
+ const lo=['LO-1','LO-2','LO-3','LO-4','LO-5'];
+ document.getElementById('questionSummary').innerHTML='<table><tr><th>LO</th><th>Attempted</th><th>Correct</th><th>Accuracy</th></tr>'+lo.map(l=>{let a=data.questions.filter(x=>x.lo===l),at=a.reduce((s,x)=>s+ +x.attempt,0),co=a.reduce((s,x)=>s+ +x.correct,0);return `<tr><td>${l}</td><td>${at}</td><td>${co}</td><td>${at?fmt(co/at*100)+'%':'—'}</td></tr>`}).join('')+'</table>';
+ document.getElementById('questionHistory').innerHTML=data.questions.length?'<table><tr><th>LO / Type</th><th>Attempted</th><th>Correct</th><th>Notes</th></tr>'+data.questions.map(x=>`<tr><td>${x.lo}<br><span class="muted">${esc(x.type)}</span></td><td>${x.attempt}</td><td>${x.correct}</td><td>${esc(x.notes)}</td></tr>`).join('')+'</table>':'<p class="muted">Belum ada latihan tercatat.</p>';
+ document.getElementById('mockHistory').innerHTML=data.mocks.length?'<table><tr><th>Tanggal</th><th>Mock</th><th>Nilai</th><th>Durasi</th><th>Evaluasi</th></tr>'+data.mocks.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td><b>${x.score}</b></td><td>${x.duration||'—'} menit</td><td>${esc(x.notes)}</td></tr>`).join('')+'</table>':'<p class="muted">Belum ada mock exam.</p>';
+ document.getElementById('hoursHistory').innerHTML=data.hours.length?'<table><tr><th>Tanggal</th><th>Topik</th><th>Durasi</th><th>Aktivitas</th></tr>'+data.hours.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.topic)}</td><td>${x.duration} jam</td><td>${esc(x.activity)}</td></tr>`).join('')+'</table>':'<p class="muted">Belum ada study log.</p>';
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(b.dataset.tab).classList.remove('hidden')}));
+document.getElementById('addQuestion').onclick=()=>{let attempt=+qAttempt.value,correct=+qCorrect.value;if(attempt<0||correct<0||correct>attempt)return alert('Pastikan angka valid dan Correct tidak lebih besar dari Attempted.');data.questions.push({lo:qLO.value,attempt,correct,type:qType.value,notes:qNotes.value});qAttempt.value=0;qCorrect.value=0;qNotes.value='';save()};
+document.getElementById('addMock').onclick=()=>{let score=+mockScore.value;if(!mockDate.value||!mockName.value||score<0||score>100)return alert('Isi tanggal, nama mock, dan nilai 0–100.');data.mocks.push({date:mockDate.value,name:mockName.value,score,duration:mockDuration.value,notes:mockNotes.value});mockName.value='';mockScore.value='';mockDuration.value='';mockNotes.value='';save()};
+document.getElementById('addHours').onclick=()=>{let d=+hourDuration.value;if(!hourDate.value||!hourTopic.value||d<=0)return alert('Isi tanggal, topik, dan durasi lebih dari 0.');data.hours.push({date:hourDate.value,topic:hourTopic.value,duration:d,activity:hourActivity.value});hourTopic.value='';hourDuration.value='';save()};
+document.getElementById('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ca-study-dashboard-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d||typeof d!=='object')throw Error();data={...defaultData,...d};save();alert('Backup berhasil diimpor.')}catch(err){alert('File backup tidak valid.')}e.target.value=''};
+document.getElementById('resetData').onclick=()=>{if(confirm('Yakin reset seluruh data? Export backup dulu jika masih diperlukan.')){data=structuredClone(defaultData);save()}};
+render();
+</script>
+</body></html>
